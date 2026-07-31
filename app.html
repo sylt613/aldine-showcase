@@ -1,0 +1,123 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Aldine — the app, driven as a customer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,900&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--stock:#F7F4ED;--page:#FFFDF7;--ink:#15161A;--teal:#0C4A45;--flame:#CF4A21;--mute:#6E6A61;--rule:#DED8CB}
+@media(prefers-color-scheme:dark){:root{--stock:#131412;--page:#1C1E1B;--ink:#EFEDE5;--mute:#9B968A;--rule:#2C2F2A;--teal:#63C0B4;--flame:#FF7B4A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stock);color:var(--ink);font:400 16px/1.6 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:74rem;margin:0 auto;padding:3rem 1.6rem 6rem}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(2rem,4.4vw,3rem);letter-spacing:-.035em;margin:0 0 .7rem;line-height:1.05}
+.lede{color:var(--mute);max-width:44rem;font-size:1.06rem;margin:0 0 2rem}
+.totals{display:flex;gap:2.2rem;flex-wrap:wrap;padding:1.2rem 0;border-block:1px solid var(--rule);margin-bottom:2.6rem}
+.totals b{display:block;font-family:Fraunces,serif;font-weight:900;font-size:1.7rem;color:var(--teal);letter-spacing:-.02em;line-height:1.1}
+.totals span{font-size:.82rem;color:var(--mute)}
+.doc{background:var(--page);border:1px solid var(--rule);border-radius:5px;padding:1.5rem;margin-bottom:1.4rem}
+.doc header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.1rem}
+.doc h3{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:1.35rem;margin:0;letter-spacing:-.02em}
+.kind{margin:.2rem 0 0;font-size:.8rem;color:var(--flame);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.quote{font-size:.78rem;color:var(--mute);white-space:nowrap;padding-top:.3rem}
+.pages{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.5rem}
+.pages figure{margin:0;flex:0 0 auto}
+.pages img{height:340px;width:auto;border:1px solid var(--rule);background:#fff;display:block;box-shadow:0 10px 24px -18px rgba(0,0,0,.5)}
+.pages figcaption{font-size:.72rem;color:var(--mute);margin-top:.35rem;text-align:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem 1rem;margin:1.1rem 0;padding:.9rem 0;border-block:1px solid var(--rule)}
+.facts dt{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.facts dd{margin:.15rem 0 0;font-size:.95rem;font-family:"IBM Plex Mono",monospace}
+.breaks{font-size:.88rem;color:var(--mute);margin:.6rem 0 .4rem;line-height:1.55}
+.proof{font-size:.85rem;color:var(--mute);margin:0}
+.proof a{color:var(--flame)}
+.how{background:var(--page);border:1px solid var(--rule);border-left:4px solid var(--teal);border-radius:5px;padding:1.6rem 1.7rem;margin:0 0 2.6rem}
+.how h2{font-family:Fraunces,serif;font-weight:900;font-size:1.5rem;margin:0 0 .8rem;letter-spacing:-.02em}
+.how h3{font-size:1rem;margin:1.2rem 0 .3rem}
+.how p,.how li{font-size:.94rem;color:var(--mute);line-height:1.62}
+.how b{color:var(--ink)}
+code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--stock);padding:.1em .35em;border-radius:3px;border:1px solid var(--rule)}
+</style>
+<div class="wrap">
+<h1>The app, driven as a real customer</h1>
+<p class="lede">Every image below is a screenshot of the running application taken by a script
+that registered a new account, uploaded a manuscript and opened the editor — not a mockup.
+<a href="index.html">← the twelve-document showcase</a></p>
+<div class="how">
+<h2>Answering the three questions directly</h2>
+<h3>Can a user comment on the layout and have the app implement it?</h3>
+<p><b>Yes.</b> The box marked <em>"Ask the typographer"</em> in step 07 takes plain language —
+"6×9, two columns, footnotes at the foot of the page". The model reads a
+<b>&lt;700-byte profile</b> of your document (counts of tables, figures, heading depth, word
+count) and <b>never your text</b>, then returns a small JSON patch of settings.</p>
+<h3>Does it stay professional?</h3>
+<p><b>By construction.</b> The model cannot emit layout — only settings from a fixed
+vocabulary, schema-validated, with hostile values clamped. It is structurally incapable of
+producing a broken page. Anything it doesn't set falls back to the Van de Graaf canon, and
+the gutter is computed from final page count and paper stock. Its own instructions say:
+<em>"Never set margins unless the instruction demands it; the canon is better than a guess."</em></p>
+<h3>Can the user adjust settings directly?</h3>
+<p><b>Yes — and the user always wins.</b> Eleven collapsible groups in step 07: trim &amp;
+paper, margins, body type, headings, columns, running heads &amp; folio, footnotes, tables,
+sidebars &amp; figures, contents &amp; index, paragraphs. These re-render
+<b>deterministically with no AI and no cost</b> — the panel is literally labelled
+"Deterministic — free". The merge is <code>mergeSpec(aiPatch, userPatch)</code>, so anything
+you set by hand overrides the AI. Note the <span style="font-size:.75em">DERIVED</span>
+badges: fields you haven't touched are marked, and "Any width × height sets exactly.
+Presets are a shortcut, not a limit."</p>
+</div>
+
+<article class="doc">
+  <header><div><h3>01 · landing</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">The landing page. It opens by telling plain-novel authors to use the free tools instead.</p>
+  <a href="tour/01-landing.png"><img loading="lazy" src="tour/01-landing.png" alt="The landing page. It opens by telling plain-novel authors to use the free tools instead."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>02 · register</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">Registration. The app will not enable sign-up until both legal documents have actually been read to the bottom.</p>
+  <a href="tour/02-register.png"><img loading="lazy" src="tour/02-register.png" alt="Registration. The app will not enable sign-up until both legal documents have actually been read to the bottom."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>03 · dashboard</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">The dashboard a new customer lands on.</p>
+  <a href="tour/03-dashboard.png"><img loading="lazy" src="tour/03-dashboard.png" alt="The dashboard a new customer lands on."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>04 · upload</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">The new-project modal. Uploading a manuscript is the path that actually works — it was missing entirely until this build.</p>
+  <a href="tour/04-upload.png"><img loading="lazy" src="tour/04-upload.png" alt="The new-project modal. Uploading a manuscript is the path that actually works — it was missing entirely until this build."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>05 · file chosen</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">A manuscript chosen: a service manual with a 60-row table and three heading levels.</p>
+  <a href="tour/05-file-chosen.png"><img loading="lazy" src="tour/05-file-chosen.png" alt="A manuscript chosen: a service manual with a 60-row table and three heading levels."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>06 · editor</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">The editor, with the document rendered by the engine in the preview.</p>
+  <a href="tour/06-editor.png"><img loading="lazy" src="tour/06-editor.png" alt="The editor, with the document rendered by the engine in the preview."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+
+<article class="doc">
+  <header><div><h3>07 · design panel</h3>
+  <p class="kind">real app, real browser</p></div></header>
+  <p class="breaks">The Design panel: every setting re-renders deterministically, with no AI and no cost.</p>
+  <a href="tour/07-design-panel.png"><img loading="lazy" src="tour/07-design-panel.png" alt="The Design panel: every setting re-renders deterministically, with no AI and no cost."
+     style="width:100%;border:1px solid var(--rule);border-radius:4px;display:block"></a>
+</article>
+</div>

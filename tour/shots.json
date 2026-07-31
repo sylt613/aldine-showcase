@@ -1,0 +1,30 @@
+[
+  {
+    "name": "01-landing",
+    "caption": "The landing page. It opens by telling plain-novel authors to use the free tools instead."
+  },
+  {
+    "name": "02-register",
+    "caption": "Registration. The app will not enable sign-up until both legal documents have actually been read to the bottom."
+  },
+  {
+    "name": "03-dashboard",
+    "caption": "The dashboard a new customer lands on."
+  },
+  {
+    "name": "04-upload",
+    "caption": "The new-project modal. Uploading a manuscript is the path that actually works — it was missing entirely until this build."
+  },
+  {
+    "name": "05-file-chosen",
+    "caption": "A manuscript chosen: a service manual with a 60-row table and three heading levels."
+  },
+  {
+    "name": "06-editor",
+    "caption": "The editor, with the document rendered by the engine in the preview."
+  },
+  {
+    "name": "07-design-panel",
+    "caption": "The Design panel: every setting re-renders deterministically, with no AI and no cost."
+  }
+]
