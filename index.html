@@ -1,0 +1,476 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Aldine — twelve documents through the engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,900&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--stock:#F7F4ED;--page:#FFFDF7;--ink:#15161A;--teal:#0C4A45;--flame:#CF4A21;--mute:#6E6A61;--rule:#DED8CB}
+@media(prefers-color-scheme:dark){:root{--stock:#131412;--page:#1C1E1B;--ink:#EFEDE5;--mute:#9B968A;--rule:#2C2F2A;--teal:#63C0B4;--flame:#FF7B4A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stock);color:var(--ink);font:400 16px/1.6 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:74rem;margin:0 auto;padding:3rem 1.6rem 6rem}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(2rem,4.4vw,3rem);letter-spacing:-.035em;margin:0 0 .7rem;line-height:1.05}
+.lede{color:var(--mute);max-width:44rem;font-size:1.06rem;margin:0 0 2rem}
+.totals{display:flex;gap:2.2rem;flex-wrap:wrap;padding:1.2rem 0;border-block:1px solid var(--rule);margin-bottom:2.6rem}
+.totals b{display:block;font-family:Fraunces,serif;font-weight:900;font-size:1.7rem;color:var(--teal);letter-spacing:-.02em;line-height:1.1}
+.totals span{font-size:.82rem;color:var(--mute)}
+.doc{background:var(--page);border:1px solid var(--rule);border-radius:5px;padding:1.5rem;margin-bottom:1.4rem}
+.doc header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.1rem}
+.doc h3{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:1.35rem;margin:0;letter-spacing:-.02em}
+.kind{margin:.2rem 0 0;font-size:.8rem;color:var(--flame);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.quote{font-size:.78rem;color:var(--mute);white-space:nowrap;padding-top:.3rem}
+.pages{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.5rem}
+.pages figure{margin:0;flex:0 0 auto}
+.pages img{height:340px;width:auto;border:1px solid var(--rule);background:#fff;display:block;box-shadow:0 10px 24px -18px rgba(0,0,0,.5)}
+.pages figcaption{font-size:.72rem;color:var(--mute);margin-top:.35rem;text-align:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem 1rem;margin:1.1rem 0;padding:.9rem 0;border-block:1px solid var(--rule)}
+.facts dt{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.facts dd{margin:.15rem 0 0;font-size:.95rem;font-family:"IBM Plex Mono",monospace}
+.breaks{font-size:.88rem;color:var(--mute);margin:.6rem 0 .4rem;line-height:1.55}
+.proof{font-size:.85rem;color:var(--mute);margin:0}
+.proof a{color:var(--flame)}
+.how{background:var(--page);border:1px solid var(--rule);border-left:4px solid var(--teal);border-radius:5px;padding:1.6rem 1.7rem;margin:0 0 2.6rem}
+.how h2{font-family:Fraunces,serif;font-weight:900;font-size:1.5rem;margin:0 0 .8rem;letter-spacing:-.02em}
+.how h3{font-size:1rem;margin:1.2rem 0 .3rem}
+.how p,.how li{font-size:.94rem;color:var(--mute);line-height:1.62}
+.how b{color:var(--ink)}
+code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--stock);padding:.1em .35em;border-radius:3px;border:1px solid var(--rule)}
+</style>
+<div class="wrap">
+<h1>Twelve documents, straight through the engine</h1>
+<p class="lede">No hand-tuning. Each one was parsed, given a design spec, and printed by the
+same code path the app runs. The only per-document input was the spec patch — exactly what
+the model returns when you type an instruction.</p>
+
+<div class="totals">
+  <div><b>12</b><span>documents</span></div>
+  <div><b>109</b><span>pages set</span></div>
+  <div><b>103 ms</b><span>total render time</span></div>
+  <div><b>6</b><span>distinct trim sizes</span></div>
+  <div><b>0</b><span>manual fixes</span></div>
+</div>
+
+<div class="how">
+<h2>How you actually drive it</h2>
+<p>There are two ways to change a layout, and they behave differently on purpose.</p>
+
+<h3>1. Settings panel — free, instant, no AI</h3>
+<p>Trim (including <b>any custom width and height</b>), margins, body face and size, leading,
+measure, columns, running heads, folio placement, footnote style, table rules, sidebar style,
+figure placement, TOC, index. Changing a control re-renders <b>deterministically</b> —
+<code>ai: false</code> — so it costs nothing and gives the same result every time. Derived
+values you didn't set (computed gutter, measure in characters, estimated page count) are
+shown back to you and labelled.</p>
+
+<h3>2. Type what you want — the model picks settings, not layout</h3>
+<p>"Make the tables narrower", "6×9 with two columns", "footnotes at the foot of the page".
+The model never sees your document text — only a <b>&lt;700-byte profile</b> (counts of
+tables, figures, heading depth, word count). It returns a small JSON patch which is
+schema-validated; unknown keys are dropped and hostile values are clamped.</p>
+
+<h3>Why it stays professional</h3>
+<ul>
+<li><b>The model cannot emit layout.</b> It can only choose settings from a fixed vocabulary. It is incapable of producing a broken page.</li>
+<li><b>Your settings beat the AI.</b> The merge is <code>mergeSpec(aiPatch, userPatch)</code> — anything you set explicitly wins.</li>
+<li><b>The canon fills the rest.</b> Margins come from the Van de Graaf canon and the gutter is computed from final page count and paper stock. The system prompt says it outright: <em>"Never set margins unless the instruction demands it; the canon is better than a guess."</em></li>
+<li><b>Failure is safe.</b> If the model is down or returns nonsense, you still get a fully rendered document and a warning.</li>
+</ul>
+</div>
+
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>The Weeknight Braise</h3>
+      <p class="kind">Cookbook</p>
+    </div>
+    <span class="quote">designer quote $500–$3,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/cookbook-0.png" alt="The Weeknight Braise, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/cookbook-1.png" alt="The Weeknight Braise, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>7.500 × 9.250 in</b></dd></div>
+    <div><dt>Extent</dt><dd>9 pp</dd></div>
+    <div><dt>Render</dt><dd>12 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>1</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,797</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Recipe units that must not split · Ingredient/method columns · Full-bleed plates</p>
+  <p class="proof">
+    Header row repeated on <b>2</b> pages ·
+    running head on <b>9</b> pages ·
+    <a href="pdf/cookbook.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Classical Mechanics for Engineers</h3>
+      <p class="kind">Undergraduate textbook</p>
+    </div>
+    <span class="quote">designer quote $1,000–$3,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/textbook-0.png" alt="Classical Mechanics for Engineers, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/textbook-1.png" alt="Classical Mechanics for Engineers, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.500 × 11.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>10 pp</dd></div>
+    <div><dt>Render</dt><dd>13 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>1</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>2,779</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Four heading levels · Worked-example boxes that must not split · Two columns</p>
+  <p class="proof">
+    Header row repeated on <b>2</b> pages ·
+    running head on <b>4</b> pages ·
+    <a href="pdf/textbook.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Type 4 Engine Service Manual</h3>
+      <p class="kind">Technical manual</p>
+    </div>
+    <span class="quote">designer quote $700–$2,500</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/service-manual-0.png" alt="Type 4 Engine Service Manual, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/service-manual-1.png" alt="Type 4 Engine Service Manual, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.500 × 11.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>8 pp</dd></div>
+    <div><dt>Render</dt><dd>7 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,619</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> 70-row table across pages · Warning callouts · Numbered procedures</p>
+  <p class="proof">
+    Header row repeated on <b>4</b> pages ·
+    running head on <b>3</b> pages ·
+    <a href="pdf/service-manual.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>The Bristol Customs Ledgers, 1480–1520</h3>
+      <p class="kind">Scholarly monograph</p>
+    </div>
+    <span class="quote">designer quote $800–$2,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/monograph-0.png" alt="The Bristol Customs Ledgers, 1480–1520, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/monograph-1.png" alt="The Bristol Customs Ledgers, 1480–1520, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>6.000 × 9.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>13 pp</dd></div>
+    <div><dt>Render</dt><dd>17 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>0</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>2,696</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Footnotes anchored per page · Block quotes with attribution · Generated index</p>
+  <p class="proof">
+    Header row repeated on <b>0</b> pages ·
+    running head on <b>6</b> pages ·
+    <a href="pdf/monograph.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Adsorption Kinetics in Porous Media</h3>
+      <p class="kind">Doctoral thesis</p>
+    </div>
+    <span class="quote">designer quote $500–$2,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/thesis-0.png" alt="Adsorption Kinetics in Porous Media, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/thesis-1.png" alt="Adsorption Kinetics in Porous Media, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.263 × 11.693 in</b></dd></div>
+    <div><dt>Extent</dt><dd>9 pp</dd></div>
+    <div><dt>Render</dt><dd>12 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>1</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>2,582</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> University trim rules · Deep heading tree · Tables + figures + notes together</p>
+  <p class="proof">
+    Header row repeated on <b>2</b> pages ·
+    running head on <b>3</b> pages ·
+    <a href="pdf/thesis.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Meridian Holdings — Annual Report</h3>
+      <p class="kind">Annual report</p>
+    </div>
+    <span class="quote">designer quote $1,500–$5,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/annual-report-0.png" alt="Meridian Holdings — Annual Report, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/annual-report-1.png" alt="Meridian Holdings — Annual Report, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.500 × 11.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>7 pp</dd></div>
+    <div><dt>Render</dt><dd>4 ms</dd></div>
+    <div><dt>Tables</dt><dd>2</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,557</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Financial tables · KPI callouts · Mixed one/two column</p>
+  <p class="proof">
+    Header row repeated on <b>4</b> pages ·
+    running head on <b>2</b> pages ·
+    <a href="pdf/annual-report.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Waders of the Eastern Seaboard</h3>
+      <p class="kind">Field guide</p>
+    </div>
+    <span class="quote">designer quote $800–$2,500</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/field-guide-0.png" alt="Waders of the Eastern Seaboard, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/field-guide-1.png" alt="Waders of the Eastern Seaboard, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>5.000 × 7.750 in</b></dd></div>
+    <div><dt>Extent</dt><dd>11 pp</dd></div>
+    <div><dt>Render</dt><dd>3 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>1</dd></div>
+    <div><dt>Callouts</dt><dd>0</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,303</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Short two-column entries · Plate placement · Index of species</p>
+  <p class="proof">
+    Header row repeated on <b>2</b> pages ·
+    running head on <b>4</b> pages ·
+    <a href="pdf/field-guide.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Statistics: A Working Course</h3>
+      <p class="kind">Workbook</p>
+    </div>
+    <span class="quote">designer quote $1,000–$3,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/workbook-0.png" alt="Statistics: A Working Course, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/workbook-1.png" alt="Statistics: A Working Course, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.500 × 11.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>7 pp</dd></div>
+    <div><dt>Render</dt><dd>2 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,628</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Exercise blocks · Answer key · Boxed prompts that must hold</p>
+  <p class="proof">
+    Header row repeated on <b>4</b> pages ·
+    running head on <b>2</b> pages ·
+    <a href="pdf/workbook.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Proceedings of the 14th Symposium on Hydraulics</h3>
+      <p class="kind">Conference proceedings</p>
+    </div>
+    <span class="quote">designer quote $2,000–$6,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/proceedings-0.png" alt="Proceedings of the 14th Symposium on Hydraulics, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/proceedings-1.png" alt="Proceedings of the 14th Symposium on Hydraulics, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.263 × 11.693 in</b></dd></div>
+    <div><dt>Extent</dt><dd>9 pp</dd></div>
+    <div><dt>Render</dt><dd>7 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,933</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Many short papers · Abstracts · Per-paper references · Two columns</p>
+  <p class="proof">
+    Header row repeated on <b>1</b> pages ·
+    running head on <b>2</b> pages ·
+    <a href="pdf/proceedings.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Paediatric Dosing Reference</h3>
+      <p class="kind">Clinical reference</p>
+    </div>
+    <span class="quote">designer quote $1,500–$4,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/clinical-reference-0.png" alt="Paediatric Dosing Reference, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/clinical-reference-1.png" alt="Paediatric Dosing Reference, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>6.000 × 9.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>10 pp</dd></div>
+    <div><dt>Render</dt><dd>17 ms</dd></div>
+    <div><dt>Tables</dt><dd>2</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>1</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,516</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Dosage tables across pages · Warning callouts · Cross-references · Index</p>
+  <p class="proof">
+    Header row repeated on <b>5</b> pages ·
+    running head on <b>4</b> pages ·
+    <a href="pdf/clinical-reference.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>In re Hartwell Estate — Appellant's Brief</h3>
+      <p class="kind">Legal filing</p>
+    </div>
+    <span class="quote">designer quote $400–$1,500</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/legal-brief-0.png" alt="In re Hartwell Estate — Appellant's Brief, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/legal-brief-1.png" alt="In re Hartwell Estate — Appellant's Brief, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>8.500 × 11.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>8 pp</dd></div>
+    <div><dt>Render</dt><dd>4 ms</dd></div>
+    <div><dt>Tables</dt><dd>0</dd></div>
+    <div><dt>Figures</dt><dd>0</dd></div>
+    <div><dt>Callouts</dt><dd>0</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,881</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Court-mandated trim and leading · Numbered paragraphs · Citation footnotes</p>
+  <p class="proof">
+    Header row repeated on <b>0</b> pages ·
+    running head on <b>3</b> pages ·
+    <a href="pdf/legal-brief.pdf">open the PDF</a>
+  </p>
+</article>
+
+<article class="doc">
+  <header>
+    <div>
+      <h3>Ink and Iron: Printing 1450–1600</h3>
+      <p class="kind">Exhibition catalogue</p>
+    </div>
+    <span class="quote">designer quote $2,000–$8,000</span>
+  </header>
+
+  <div class="pages">
+    <figure><img loading="lazy" src="png/exhibition-catalogue-0.png" alt="Ink and Iron: Printing 1450–1600, an early page"><figcaption>early page</figcaption></figure>
+    <figure><img loading="lazy" src="png/exhibition-catalogue-1.png" alt="Ink and Iron: Printing 1450–1600, a middle page"><figcaption>middle page</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Trim</dt><dd><b>9.000 × 9.000 in</b></dd></div>
+    <div><dt>Extent</dt><dd>8 pp</dd></div>
+    <div><dt>Render</dt><dd>5 ms</dd></div>
+    <div><dt>Tables</dt><dd>1</dd></div>
+    <div><dt>Figures</dt><dd>1</dd></div>
+    <div><dt>Callouts</dt><dd>0</dd></div>
+    <div><dt>Footnotes</dt><dd>0</dd></div>
+    <div><dt>Words</dt><dd>1,575</dd></div>
+  </dl>
+
+  <p class="breaks"><b>What breaks a general-purpose tool here:</b> Plate-facing-text layout · Catalogue entries · Long captions · Custom square trim</p>
+  <p class="proof">
+    Header row repeated on <b>2</b> pages ·
+    running head on <b>2</b> pages ·
+    <a href="pdf/exhibition-catalogue.pdf">open the PDF</a>
+  </p>
+</article>
+</div>
